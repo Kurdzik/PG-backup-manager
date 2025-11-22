@@ -279,7 +279,7 @@ func executeBackup(conn *gorm.DB, schedule db.BackupSchedule) {
 	}
 
 	//TODO add local
-	manager.CreateBackup(BackupDestination("s3"))
+	manager.CreateBackup(BackupDestination("s3"), conn)
 
 	log.Printf("Backup executed for schedule ID: %d", schedule.ID)
 }

@@ -218,7 +218,7 @@ func (b BackupManager) RestoreFromBackup(destination BackupDestination, filename
 	return fmt.Errorf("unsupported backup destination: %s", destination)
 }
 
-func (b BackupManager) CreateBackup(destination BackupDestination) error {
+func (b BackupManager) CreateBackup(destination BackupDestination, appDB *gorm.DB) error {
 
 	conn, err := b.Connect()
 	if err != nil {
@@ -263,7 +263,7 @@ func (b BackupManager) CreateBackup(destination BackupDestination) error {
 		}
 
 		os.RemoveAll(outputFile)
-		b.deleteExcessiveBackups(conn, destination, *S3Client)
+		b.deleteExcessiveBackups(appDB, destination, *S3Client)
 
 		return nil
 	}
@@ -274,13 +274,13 @@ func (b BackupManager) CreateBackup(destination BackupDestination) error {
 
 }
 
-func (b BackupManager) deleteExcessiveBackups(conn *gorm.DB, destination BackupDestination, S3Client S3Client) {
+func (b BackupManager) deleteExcessiveBackups(appDB *gorm.DB, destination BackupDestination, S3Client S3Client) {
 	filters := make(map[string]interface{})
 
 	filters["connection_id"] = uint(b.BackupDestination.ConnectionID)
 	filters["destination_id"] = uint(b.BackupDestination.ID)
 
-	schedules, err := ListSchedules(conn, filters)
+	schedules, err := ListSchedules(appDB, filters)
 
 	if err != nil {
 		log.Printf("Error listing schedules: %v", err)

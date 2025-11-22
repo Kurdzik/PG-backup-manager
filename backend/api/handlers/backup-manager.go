@@ -69,7 +69,7 @@ func CreateBackup(conn *gorm.DB) gin.HandlerFunc {
 			BackupDestination: destination,
 		}
 		log.Printf("BackupManager initialized for %s@%s:%s/%s", creds.PostgresUser, creds.PostgresHost, creds.PostgresPort, creds.PostgresDBName)
-		err = bckupManager.CreateBackup(backup_manager.BackupDestination(r.Destination))
+		err = bckupManager.CreateBackup(backup_manager.BackupDestination(r.Destination), conn)
 		if err != nil {
 			log.Printf("Error creating backup: %v", err)
 			c.JSON(http.StatusInternalServerError, gin.H{

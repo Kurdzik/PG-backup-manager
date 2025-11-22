@@ -241,9 +241,6 @@ func (s *S3Client) TestConnection() bool {
 		Bucket:  aws.String(s.BucketName),
 		MaxKeys: aws.Int32(1),
 	})
-	if err != nil {
-		return false
-	}
 
-	return true
+	return err == nil
 }
