@@ -63,6 +63,7 @@ type BackupSchedule struct {
 	DestinationID uint       `json:"destination_id" gorm:"not null;index"`
 	Schedule      string     `json:"schedule" gorm:"type:varchar(255);not null"` // Cron expression
 	Enabled       bool       `json:"enabled" gorm:"default:true;index"`
+	KeepLast      uint       `json:"keep_last" gorm:"default:5;index"`
 	LastRun       *time.Time `json:"last_run,omitempty"`
 	NextRun       *time.Time `json:"next_run,omitempty" gorm:"index"`
 	CreatedAt     time.Time  `json:"created_at" gorm:"autoCreateTime"`

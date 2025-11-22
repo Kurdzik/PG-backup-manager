@@ -47,6 +47,7 @@ export interface BackupSchedule {
   destination_id: number;
   schedule: string;
   enabled: boolean;
+  keep_last: number;
   last_run?: string;
   next_run?: string;
   created_at: string;

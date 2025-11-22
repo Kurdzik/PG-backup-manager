@@ -13,7 +13,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func CreateSchedule(conn *gorm.DB, connectionId string, destinationId string, schedule string) error {
+func CreateSchedule(conn *gorm.DB, connectionId string, destinationId string, schedule string, keepLast uint) error {
 	parser := cron.NewParser(cron.SecondOptional | cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow | cron.Descriptor)
 	cronSchedule, err := parser.Parse(schedule)
 	if err != nil {
@@ -40,6 +40,7 @@ func CreateSchedule(conn *gorm.DB, connectionId string, destinationId string, sc
 		ConnectionID:  creds.ID,
 		DestinationID: dest.ID,
 		Schedule:      schedule,
+		KeepLast:      keepLast,
 		Enabled:       true,
 		NextRun:       &nextRun,
 	}
@@ -72,6 +73,7 @@ func UpdateSchedule(conn *gorm.DB, scheduleId string, updates map[string]interfa
 
 	allowedFields := map[string]bool{
 		"schedule":       true,
+		"keep_last":      true,
 		"enabled":        true,
 		"connection_id":  true,
 		"destination_id": true,
