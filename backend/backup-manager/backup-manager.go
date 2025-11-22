@@ -227,7 +227,7 @@ func (b BackupManager) CreateBackup(destination BackupDestination) error {
 	}
 
 	db, _ := conn.DB()
-	db.Close()
+	defer db.Close()
 
 	timestamp := time.Now().Format("20060102_150405")
 	backupDirName := fmt.Sprintf("%s-%s-%s", b.DBName, b.Host, b.User)
@@ -259,16 +259,47 @@ func (b BackupManager) CreateBackup(destination BackupDestination) error {
 
 		err = S3Client.UploadFile(outputFile)
 		if err != nil {
-			log.Println("Error Ocurred durig file upload ", err.Error())
+			log.Println("Error ocurred durig file upload ", err.Error())
 		}
 
 		os.RemoveAll(outputFile)
+		b.deleteExcessiveBackups(conn, destination, *S3Client)
+
 		return nil
 	}
 
 	log.Println("Unable to backup database to ", destination)
+
 	return err
 
+}
+
+func (b BackupManager) deleteExcessiveBackups(conn *gorm.DB, destination BackupDestination, S3Client S3Client) {
+	filters := make(map[string]interface{})
+
+	filters["connection_id"] = uint(b.BackupDestination.ConnectionID)
+	filters["destination_id"] = uint(b.BackupDestination.ID)
+
+	schedules, err := ListSchedules(conn, filters)
+
+	if err != nil {
+		log.Printf("Error listing schedules: %v", err)
+	}
+	for _, schedule := range schedules {
+		NoToKeep := schedule.KeepLast
+
+		files := b.ListAvaiableBackups(destination)
+
+		if len(files) > int(NoToKeep) {
+			filesToDelete := len(files) - int(NoToKeep)
+			log.Println("Found ", filesToDelete, "backups to delete")
+
+			for i := range filesToDelete {
+				S3Client.DeleteFile(files[i])
+
+			}
+		}
+	}
 }
 
 func (b BackupManager) DeleteBackup(destination BackupDestination, filename string) error {
