@@ -24,11 +24,13 @@ import {
   SimpleGrid,
   Tooltip,
   Code,
+  Input
 } from "@mantine/core";
 import {
   IconClock,
   IconPlus,
   IconEdit,
+  IconRecycle,
   IconTrash,
   IconRefresh,
   IconX,
@@ -58,6 +60,7 @@ interface ScheduleFormData {
   connection_id: string;
   destination_id: string;
   schedule: string;
+  keep_last: number;
   enabled: boolean;
 }
 
@@ -97,6 +100,7 @@ export default function BackupScheduleDashboard() {
     connection_id: "",
     destination_id: "",
     schedule: "",
+    keep_last: 5,
     enabled: true,
   });
   const [customSchedule, setCustomSchedule] = useState<string>("");
@@ -287,6 +291,7 @@ export default function BackupScheduleDashboard() {
       destination_id: schedule.destination_id.toString(),
       schedule: commonSchedule ? schedule.schedule : "custom",
       enabled: schedule.enabled,
+      keep_last: schedule.keep_last,
     });
 
     if (!commonSchedule) {
@@ -302,6 +307,8 @@ export default function BackupScheduleDashboard() {
       destination_id: "",
       schedule: "",
       enabled: true,
+      keep_last: 5,
+
     });
     setCustomSchedule("");
   };
@@ -442,6 +449,11 @@ export default function BackupScheduleDashboard() {
               {formatRelativeTime(schedule.next_run)}
             </Text>
           )}
+        </Flex>
+      </Table.Td>
+      <Table.Td>
+        <Flex direction="column" gap={2}>
+          <Text size="sm">{schedule.keep_last}</Text>
         </Flex>
       </Table.Td>
       <Table.Td>
@@ -626,6 +638,7 @@ export default function BackupScheduleDashboard() {
                 <Table.Th>Status</Table.Th>
                 <Table.Th>Last Run</Table.Th>
                 <Table.Th>Next Run</Table.Th>
+                <Table.Th>Backups to keep</Table.Th>
                 <Table.Th>Actions</Table.Th>
               </Table.Tr>
             </Table.Thead>
@@ -685,7 +698,20 @@ export default function BackupScheduleDashboard() {
             value={formData.schedule}
             onChange={(value) => handleFormDataChange("schedule", value || "")}
             leftSection={<IconClock size={16} />}
+            disabled={!formData.connection_id}
           />
+          <Input.Wrapper label="Backup Retention">
+            <Input
+              placeholder="How many last backups to keep"
+              required
+              value={formData.keep_last}
+              onChange={(value) =>
+                handleFormDataChange("keep_last", Number(value.currentTarget.value) || 5)
+              }
+              leftSection={<IconRecycle size={16} />}
+              disabled={!formData.connection_id}
+            />
+          </Input.Wrapper>
 
           {formData.schedule === "custom" && (
             <TextInput

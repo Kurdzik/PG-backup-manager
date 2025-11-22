@@ -15,10 +15,12 @@ type CreateScheduleRequest struct {
 	ConnectionID  string `json:"connection_id" binding:"required"`
 	DestinationID string `json:"destination_id" binding:"required"`
 	Schedule      string `json:"schedule" binding:"required"`
+	KeepLast      uint   `json:"keep_last,omitempty"`
 }
 type UpdateScheduleRequest struct {
 	Schedule      *string `json:"schedule,omitempty"`
 	Enabled       *bool   `json:"enabled,omitempty"`
+	KeepLast      *uint   `json:"keep_last,omitempty"`
 	ConnectionID  *string `json:"connection_id,omitempty"`
 	DestinationID *string `json:"destination_id,omitempty"`
 }
@@ -37,8 +39,8 @@ func CreateSchedule(conn *gorm.DB) gin.HandlerFunc {
 			})
 			return
 		}
-		log.Printf("CreateSchedule request: ConnectionID=%s, DestinationID=%s, Schedule=%s",
-			r.ConnectionID, r.DestinationID, r.Schedule)
+		log.Printf("CreateSchedule request: ConnectionID=%s, DestinationID=%s, Schedule=%s, KeepLast=%v",
+			r.ConnectionID, r.DestinationID, r.Schedule, r.KeepLast)
 		_, err = db.GetCredentialsById(conn, r.ConnectionID)
 		if err != nil {
 			log.Printf("Error getting connection in CreateSchedule: %v", err)
@@ -59,7 +61,7 @@ func CreateSchedule(conn *gorm.DB) gin.HandlerFunc {
 			})
 			return
 		}
-		err = backup_manager.CreateSchedule(conn, r.ConnectionID, r.DestinationID, r.Schedule)
+		err = backup_manager.CreateSchedule(conn, r.ConnectionID, r.DestinationID, r.Schedule, r.KeepLast)
 		if err != nil {
 			log.Printf("Error creating schedule: %v", err)
 			c.JSON(http.StatusInternalServerError, gin.H{
@@ -110,6 +112,10 @@ func UpdateSchedule(conn *gorm.DB) gin.HandlerFunc {
 		if r.Enabled != nil {
 			updates["enabled"] = *r.Enabled
 			log.Printf("Updating enabled to: %v", *r.Enabled)
+		}
+		if r.KeepLast != nil {
+			updates["keep_last"] = *r.KeepLast
+			log.Printf("Updating keep_last to: %v", *r.KeepLast)
 		}
 		if r.ConnectionID != nil {
 			_, err := db.GetCredentialsById(conn, *r.ConnectionID)
